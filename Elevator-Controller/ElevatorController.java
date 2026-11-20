@@ -24,4 +24,27 @@ public class ElevatorController {
         this.direction = "IDLE";
         this.doorstate = "CLOSED";
     }
+    public void addDestination(int floor) {
+        if (floor < 1 || floor > 100) {
+            System.out.println("[ΣΦΑΛΜΑ] Ο ΟΡΟΦΟΣ ΠΡΟΟΡΙΣΜΟΥ ΠΡΕΠΕΙ ΝΑ ΕΙΝΑΙ ΜΕΤΑΞΥ 1 ΚΑΙ 100!");
+            return;
+        }
+    }
+    public ElevatorStatus getStatusObject() {
+        ElevatorStatus status = new ElevatorStatus();
+        status.setElevatorId(elevatorId);
+        status.setCurrentFloor(currentFloor);
+        status.setDirection(direction);
+        status.setDoorsState(doorstate);
+        return status;
+    }
+    public void printStatus() {
+        System.out.println("ΚΑΤΑΣΤΑΣΗ ΑΝΕΛΚΥΣΤΗΡΑ [" + elevatorId + "]");
+        System.out.println("ΤΡΕΧΩΝ ΟΡΟΦΟΣ: " + currentFloor + " / 100");
+        System.out.println("ΚΑΤΕΥΘΥΝΣΗ: " + direction);
+        System.out.println("ΚΑΤΑΣΤΑΣΗ ΠΟΡΤΩΝ: " + doorstate);
+        System.out.println("ΕΠΟΜΕΝΕΣ ΣΤΑΣΕΙΣ: " + (targetFloors.isEmpty() ? "ΚΑΜΙΑ" : targetFloors));
+        System.out.println("---------------------------------------------");
+    }
 }
+
