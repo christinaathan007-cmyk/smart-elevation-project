@@ -18,7 +18,7 @@ public class ElevatorController {
 
     public ElevatorController(String elevatorId) {
         this.elevatorId = elevatorId;
-        this.currentFloor = 1;
+        this.currentFloor = 0;
         this.targetFloors = new ArrayList<>();
         this.isMoving = false;
         this.direction = "IDLE";
