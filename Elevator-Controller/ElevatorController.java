@@ -28,8 +28,18 @@ public class ElevatorController {
         if (floor < 1 || floor > 100) {
             System.out.println("[ΣΦΑΛΜΑ] Ο ΟΡΟΦΟΣ ΠΡΟΟΡΙΣΜΟΥ ΠΡΕΠΕΙ ΝΑ ΕΙΝΑΙ ΜΕΤΑΞΥ 1 ΚΑΙ 100!");
             return;
-        }
-    }
+        } 
+        if (!targetFloors.contains(floor) && floor != currentFloor) {
+            targetFloors.add(floor);
+            System.out.println("[ELEVATOR " + elevatorId + "] ΠΡΟΣΤΕΘΗΚΕ ΣΤΟΝ ΑΝΕΛΚΥΣΤΗΡΑ [" + elevatorId + "] Ο ΟΡΟΦΟΣ " + floor);
+            FloorRequest request = new FloorRequest();
+            request.setFromFloor(currentFloor);
+            request.setToFloor(floor);
+                if (!isMoving) {
+                    startMovementThread();
+                }
+            }
+         }      
     public ElevatorStatus getStatusObject() {
         ElevatorStatus status = new ElevatorStatus();
         status.setElevatorId(elevatorId);
