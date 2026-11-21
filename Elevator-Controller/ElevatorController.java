@@ -18,14 +18,14 @@ public class ElevatorController {
 
     public ElevatorController(String elevatorId) {
         this.elevatorId = elevatorId;
-        this.currentFloor = 1;
+        this.currentFloor = 0;
         this.targetFloors = new ArrayList<>();
         this.isMoving = false;
         this.direction = "IDLE";
         this.doorstate = "CLOSED";
     }
     public void addDestination(int floor) {
-        if (floor < 1 || floor > 100) {
+        if (floor < 0 || floor > 100) {
             System.out.println("[ΣΦΑΛΜΑ] Ο ΟΡΟΦΟΣ ΠΡΟΟΡΙΣΜΟΥ ΠΡΕΠΕΙ ΝΑ ΕΙΝΑΙ ΜΕΤΑΞΥ 1 ΚΑΙ 100!");
             return;
         } 
@@ -55,6 +55,49 @@ public class ElevatorController {
         System.out.println("ΚΑΤΑΣΤΑΣΗ ΠΟΡΤΩΝ: " + doorstate);
         System.out.println("ΕΠΟΜΕΝΕΣ ΣΤΑΣΕΙΣ: " + (targetFloors.isEmpty() ? "ΚΑΜΙΑ" : targetFloors));
         System.out.println("---------------------------------------------");
+    }
+    
+    //λογικη κινησης ανελκυστηρα, threads, αλληλεπιδραση
+    private void startMovementThread() {
+      Thread movementThread = new Thread(() -> {
+        isMoving = true;
+        while (!targetFloors.isEmpty()) {
+            int nextTarget = targetFloors.get(0);
+            if (currentFloor < nextTarget) {
+                direction = "UP";
+            } else if (currentFloor > nextTarget) {
+                direction = "DOWN";
+            }
+            try { 
+                while (currentFloor != nextTarget) {
+                    if (currentFloor < nextTarget) {
+                        currentFloor++;
+                    } else {
+                        currentFloor--;
+                    }
+                    doorstate = "CLOSED";
+                    // printStatus(); THA EMFANISTEI META TO COMMIT
+                    Thread.sleep(1000); // 1 δευτερόλεπτο ανά όροφο
+                } 
+                // Αφιξη στον όροφο-άνοιγμα πορτών
+                direction = "IDLE";
+                doorstate = "OPEN";
+                 System.out.println("Elevator " + elevatorId + " has arrived at floor " + "DOORS OPEN");
+                FloorResponse response = new FloorResponse();
+                response.setStatus("ARRIVED AT" + currentFloor);
+                Thread.sleep(1000); // Παραμονή ανοιχτών πορτών
+                targetFloors.remove(0);
+            } catch (InterruptedException e) {
+                System.out.println("Elevator" + elevatorId + "movement interrupted");
+                break;
+            }
+        }
+        isMoving = false;
+        direction = "IDLE";
+        doorstate = "CLOSED";
+        System.out.println("Elevator " + elevatorId + "Completed the routes, state is IDLE");
+        });
+        movementThread.start();
     }
 }
 
