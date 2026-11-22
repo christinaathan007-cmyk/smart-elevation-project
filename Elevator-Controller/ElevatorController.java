@@ -25,8 +25,8 @@ public class ElevatorController {
         this.doorstate = "CLOSED";
     }
     public void addDestination(int floor) {
-        if (floor < 0 || floor > 100) {
-            System.out.println("[ΣΦΑΛΜΑ] Ο ΟΡΟΦΟΣ ΠΡΟΟΡΙΣΜΟΥ ΠΡΕΠΕΙ ΝΑ ΕΙΝΑΙ ΜΕΤΑΞΥ 0 ΚΑΙ 100!");
+        if (floor < 0 || floor > 200) {
+            System.out.println("[ΣΦΑΛΜΑ] Ο ΟΡΟΦΟΣ ΠΡΟΟΡΙΣΜΟΥ ΠΡΕΠΕΙ ΝΑ ΕΙΝΑΙ ΜΕΤΑΞΥ 0 ΚΑΙ 200!");
             return;
         } 
         if (!targetFloors.contains(floor) && floor != currentFloor) {
@@ -50,7 +50,7 @@ public class ElevatorController {
     }
     public void printStatus() {
         System.out.println("ΚΑΤΑΣΤΑΣΗ ΑΝΕΛΚΥΣΤΗΡΑ [" + elevatorId + "]");
-        System.out.println("ΤΡΕΧΩΝ ΟΡΟΦΟΣ: " + currentFloor + " / 100");
+        System.out.println("ΤΡΕΧΩΝ ΟΡΟΦΟΣ: " + currentFloor + " / 200");
         System.out.println("ΚΑΤΕΥΘΥΝΣΗ: " + direction);
         System.out.println("ΚΑΤΑΣΤΑΣΗ ΠΟΡΤΩΝ: " + doorstate);
         System.out.println("ΕΠΟΜΕΝΕΣ ΣΤΑΣΕΙΣ: " + (targetFloors.isEmpty() ? "ΚΑΜΙΑ" : targetFloors));
