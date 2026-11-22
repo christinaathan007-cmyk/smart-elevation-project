@@ -31,7 +31,7 @@ public class SystemConfig {
 
     public void setNumElevators(int numElevators) {
         if (numElevators < MIN_ELEVATORS || numElevators > MAX_ELEVATORS) {
-            throw new IllegalArgumentException("Number of elevators has to be betweeen" + MIN_ELEVATORS + "and" + MAX_ELEVATORS);
+            throw new IllegalArgumentException("Ο αριθμός των ανελκυστήρων πρέπει να είναι μεταξύ" + "" + MIN_ELEVATORS + "και" + " " + MAX_ELEVATORS);
         }
         this.numElevators = numElevators;
     }
@@ -43,7 +43,7 @@ public class SystemConfig {
 
     public void setNumFloors(int numFloors) {
         if (numFloors < MIN_FLOORS || numFloors > MAX_FLOORS) {
-            throw new IllegalArgumentException("number of floors has to be between" + MIN_FLOORS + "and" + MAX_FLOORS);
+            throw new IllegalArgumentException("Ο αριθμός ορόφων πρέπει να είναι μεταξύ" + " " + MIN_FLOORS + " " + "και" + " " + MAX_FLOORS);
         }
         this.numFloors = numFloors;
     }
@@ -55,7 +55,7 @@ public class SystemConfig {
 
     public void setPort(int port) {
         if (port < 1024 || port > 65535) {
-            throw new IllegalArgumentException("port has to be betweeen 1024 and 65535");
+            throw new IllegalArgumentException("Η θύρα πρέπει να είναι μεταξύ 1024 και 65535");
         }
         this.port = port;
     }
@@ -90,7 +90,7 @@ public class SystemConfig {
     //toString method
     @Override
     public String toString() {
-        return "SystemConfig { elevators=" + numElevators + " " + getElevatorIds() + "floors=" + numFloors + "port=" + port + "}";
+        return "SystemConfig {elevators=" + numElevators + " " + getElevatorIds() + " " + "floors=" + numFloors + " " + "port=" + port + "}";
 
     }
 
