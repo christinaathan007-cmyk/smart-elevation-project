@@ -7,6 +7,7 @@ import common.ElevatorStatus;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
@@ -16,7 +17,7 @@ public class ServerConnection {
     private String elevatorsUrl = "http://localhost:8080/api/elevators";
     
     public FloorResponse callElevator(FloorRequest request) throws Exception {
-        URL url = new URL(requestsUrl);
+        URL url = URI.create(requestsUrl).toURL();
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestMethod("POST");
         conn.setRequestProperty("Content-Type", "application/json");
@@ -44,7 +45,7 @@ public class ServerConnection {
 
     }
         public List<ElevatorStatus> viewStatus() throws Exception {
-        URL url = new URL(elevatorsUrl);
+        URL url = URI.create(elevatorsUrl).toURL();
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestMethod("GET");
 
