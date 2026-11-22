@@ -26,7 +26,7 @@ public class ElevatorController {
     }
     public void addDestination(int floor) {
         if (floor < 0 || floor > 100) {
-            System.out.println("[ΣΦΑΛΜΑ] Ο ΟΡΟΦΟΣ ΠΡΟΟΡΙΣΜΟΥ ΠΡΕΠΕΙ ΝΑ ΕΙΝΑΙ ΜΕΤΑΞΥ 1 ΚΑΙ 100!");
+            System.out.println("[ΣΦΑΛΜΑ] Ο ΟΡΟΦΟΣ ΠΡΟΟΡΙΣΜΟΥ ΠΡΕΠΕΙ ΝΑ ΕΙΝΑΙ ΜΕΤΑΞΥ 0 ΚΑΙ 100!");
             return;
         } 
         if (!targetFloors.contains(floor) && floor != currentFloor) {
@@ -45,7 +45,7 @@ public class ElevatorController {
         status.setElevatorId(elevatorId);
         status.setCurrentFloor(currentFloor);
         status.setDirection(direction);
-        status.setDoorsState(doorstate);
+        status.setDoorState(doorstate);
         return status;
     }
     public void printStatus() {
@@ -98,6 +98,34 @@ public class ElevatorController {
         System.out.println("Elevator " + elevatorId + "Completed the routes, state is IDLE");
         });
         movementThread.start();
+    }
+    public static void main(String[] args) {
+        List<ElevatorController> elevators = new ArrayList<>();
+        String[] elevatorIds = {"A", "B", "C", "D", "E", "F", "G", "H", "I", "J"};
+        for (String id : elevatorIds) {
+            elevators.add(new ElevatorController(id));
+        }
+        if (args.length > 0) {
+            System.out.println("Εκκίνηση μεμονωμένου ελέγχου για τον ανελκυστήρα" + args[0]);
+        }
+        System.out.println("ΣΥΣΤΗΜΑ ΠΡΟΣΟΜΟΙΩΣΗΣ 10 ΑΝΕΛΚΥΣΤΗΡΩΝ");
+        Scanner scanner = new Scanner(System.in);
+
+        while (true) {
+            System.out.println("----ΚΕΝΤΡΙΚΟ ΜΕΝΟΥ----");
+            System.out.println("1.Αποστολή κίνησης σε ανελκυστήρα (A-J)");
+            System.out.println("2.Εμφάνιση κατάστασης ανελκυστήρα");
+            System.out.println("0. Έξοδος");
+            System.out.print("Επιλογή: ");
+            
+            int choice = scanner.nextInt();
+
+            if (choice == 1) {
+                System.out.println(" ΔΙΑΛΕΞΤΕ ΑΝΕΛΚΥΣΤΗΡΑ (A ΕΩΣ J): ");
+                String inputId = scanner.next().toUpperCase();
+            }
+            //H WHILE KLEINEI PRIN TO scanner.close(); 
+        }
     }
 }
 
