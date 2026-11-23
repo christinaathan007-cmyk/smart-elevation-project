@@ -156,10 +156,7 @@ public class ElevatorController {
             } else {
                 System.out.println("[ΣΦΑΛΜΑ] ΜΗ ΕΓΚΥΡΗ ΕΠΙΛΟΓΗ!");
             }
-            //H WHILE KLEINEI PRIN TO scanner.close(); 
-     }
+       }
      scanner.close();
     }
 }
-
-
