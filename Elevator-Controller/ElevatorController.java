@@ -122,7 +122,7 @@ public class ElevatorController {
                 System.out.println(" ΔΙΑΛΕΞΤΕ ΑΝΕΛΚΥΣΤΗΡΑ (E1 ΕΩΣ E10): ");
                 String inputId = scanner.next().toUpperCase();
                 ElevatorController selectedElevator = null;
-                for (ElevatorController elevator : elevators) {
+                for (ElevatorController el : elevators) {
                     if (el.elevatorId.equals(inputId)) {
                         selectedElevator = el;
                         break;
