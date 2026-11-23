@@ -1,7 +1,6 @@
 import common.ElevatorStatus;
 import common.FloorRequest;
 import common.FloorResponse;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
