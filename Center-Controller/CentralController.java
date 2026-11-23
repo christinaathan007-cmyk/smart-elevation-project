@@ -1,42 +1,51 @@
+
 import java.util.ArrayList;
+
 public class CentralController {
+
     private SystemConfig setBuildFloor;
     private ArrayList<ElevatorInfo> statusElev = new ArrayList<>();
     private Dispatcher newRequest = new Dispatcher();
+
     public CentralController(SystemConfig setBuildFloor) {
         this.setBuildFloor = setBuildFloor;
-        ArrayList<String> ids = setBuildFloor.getElevatorIds(); 
+        ArrayList<String> ids = setBuildFloor.getElevatorIds();
         for (int i = 0; i < ids.size(); i++) {
             String currentid = ids.get(i);
             ElevatorInfo elevator = new ElevatorInfo(currentid);
             this.statusElev.add(elevator);
         }
     }
+
     //research of elevator
-    public ElevatorInfo findElevatorById(String id){
+    public ElevatorInfo findElevatorById(String id) {
         for (int i = 0; i < statusElev.size(); i++) {
             ElevatorInfo idCurrent = statusElev.get(i);
-            if (idCurrent.getId().equals(id)){
+            if (idCurrent.getId().equals(id)) {
                 return idCurrent;
-            } 
+            }
         }
         return null;
     }
+
     //customer request service
-    public void handleRequest(int fromFloor, int toFloor) {
+    public String handleRequest(int fromFloor, int toFloor) {
         if (setBuildFloor.isValidFloor(toFloor) == true && setBuildFloor.isValidFloor(fromFloor) == true && fromFloor != toFloor) {
             ElevatorInfo best = newRequest.selectBestElevator(statusElev, fromFloor, toFloor);
             if (best != null) {
                 best.addStation(fromFloor);
                 best.addStation(toFloor);
-                String identity = best.getId(); 
+                String identity = best.getId();
                 ElevatorCommand request1 = new ElevatorCommand(identity, fromFloor, "ADD_STOP");
                 ElevatorCommand request2 = new ElevatorCommand(identity, toFloor, "ADD_STOP");
-                System.out.println (request1);
-                System.out.println (request2);
+                System.out.println(request1);
+                System.out.println(request2);
+                return identity;
             }
         }
+        return null;
     }
+
     // update the status of the elevator
     public void updateElevatorStatus(String elId, int newFloor, Direction newDirect, ElevatorState newStatus) {
         ElevatorInfo findId = findElevatorById(elId);
@@ -47,6 +56,7 @@ public class CentralController {
             findId.removeStation(newFloor);
         }
     }
+
     //return a new copy of the ArrayList
     public ArrayList<ElevatorInfo> getAllElevators() {
         return new ArrayList<>(statusElev);
