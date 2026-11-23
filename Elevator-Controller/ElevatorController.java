@@ -1,5 +1,3 @@
-package ElevatorController;
-
 import common.ElevatorStatus;
 import common.FloorRequest;
 import common.FloorResponse;
