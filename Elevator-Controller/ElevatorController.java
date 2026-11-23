@@ -121,9 +121,45 @@ public class ElevatorController {
             if (choice == 1) {
                 System.out.println(" ΔΙΑΛΕΞΤΕ ΑΝΕΛΚΥΣΤΗΡΑ (E1 ΕΩΣ E10): ");
                 String inputId = scanner.next().toUpperCase();
+                ElevatorController selectedElevator = null;
+                for (ElevatorController elevator : elevators) {
+                    if (el.elevatorId.equals(inputId)) {
+                        selectedElevator = el;
+                        break;
+                    }
+                }
+                if   (selectedElevator == null) {
+                    System.out.print("[ΣΦΑΛΜΑ] ΜΗ ΕΓΚΥΡΟ ID ΑΝΕΛΚΥΣΤΗΡΑ!");
+                    continue;
+                }
+                System.out.print("Εισάγετε τον όροφο προορισμού (0-200): ");
+                int floor = scanner.nextInt();
+                selectedElevator.addDestination(floor);
+            } else if (choice == 2) {
+                System.out.println(" ΔΙΑΛΕΞΤΕ ΑΝΕΛΚΥΣΤΗΡΑ (E1 ΕΩΣ E10): ");
+                String inputId = scanner.next().toUpperCase();
+                ElevatorController selectedElevator = null;
+                for (ElevatorController el : elevators) {
+                    if (el.elevatorId.equals(inputId)) {
+                        selectedElevator = el;
+                        break;
+                    }
+                }
+                if (selectedElevator == null) {
+                    System.out.print("[ΣΦΑΛΜΑ] ΜΗ ΕΓΚΥΡΟ ID ΑΝΕΛΚΥΣΤΗΡΑ!");
+                    continue;
+                }
+                selectedElevator.printStatus();
+            } else if (choice == 0) {
+                System.out.println("Έξοδος από το πρόγραμμα...");
+                break;
+            } else {
+                System.out.println("[ΣΦΑΛΜΑ] ΜΗ ΕΓΚΥΡΗ ΕΠΙΛΟΓΗ!");
             }
             //H WHILE KLEINEI PRIN TO scanner.close(); 
-        }
+     }
+     scanner.close();
     }
 }
+
 
