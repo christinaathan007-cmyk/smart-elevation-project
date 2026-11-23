@@ -101,7 +101,7 @@ public class ElevatorController {
     }
     public static void main(String[] args) {
         List<ElevatorController> elevators = new ArrayList<>();
-        String[] elevatorIds = {"A", "B", "C", "D", "E", "F", "G", "H", "I", "J"};
+        String[] elevatorIds = {"E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10"};
         for (String id : elevatorIds) {
             elevators.add(new ElevatorController(id));
         }
@@ -121,7 +121,7 @@ public class ElevatorController {
             int choice = scanner.nextInt();
 
             if (choice == 1) {
-                System.out.println(" ΔΙΑΛΕΞΤΕ ΑΝΕΛΚΥΣΤΗΡΑ (A ΕΩΣ J): ");
+                System.out.println(" ΔΙΑΛΕΞΤΕ ΑΝΕΛΚΥΣΤΗΡΑ (E1 ΕΩΣ E10): ");
                 String inputId = scanner.next().toUpperCase();
             }
             //H WHILE KLEINEI PRIN TO scanner.close(); 
