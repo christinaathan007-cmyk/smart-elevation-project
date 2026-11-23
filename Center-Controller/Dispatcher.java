@@ -15,7 +15,7 @@ public class Dispatcher {
     }
     // calculate the score that will help us find the best elevator
     private int calculateScore(ElevatorInfo i, int fromFloor,Direction dirRequest) {
-        int score = Math.abs(i.getCurrentf()-fromFloor) + i.numberOfStops() * 2;
+        int score = Math.abs(i.getCurrentf()-fromFloor) + i.numberOfStops() * STOP_PENALTY;
         if (i.getDirect() != Direction.NO_MOVE) {
             if (dirRequest != i.getDirect()) {
                 score = score + DIRECTION_PENALTY;
