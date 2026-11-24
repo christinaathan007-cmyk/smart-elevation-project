@@ -31,7 +31,7 @@ public class SystemConfig {
 
     public void setNumElevators(int numElevators) {
         if (numElevators < MIN_ELEVATORS || numElevators > MAX_ELEVATORS) {
-            throw new IllegalArgumentException("Ο αριθμός των ανελκυστήρων πρέπει να είναι μεταξύ" + "" + MIN_ELEVATORS + "και" + " " + MAX_ELEVATORS);
+            throw new IllegalArgumentException("Ο αριθμός των ανελκυστήρων πρέπει να είναι μεταξύ" + " " + MIN_ELEVATORS + " " + "και" + " " + MAX_ELEVATORS);
         }
         this.numElevators = numElevators;
     }
