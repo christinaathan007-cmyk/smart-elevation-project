@@ -43,7 +43,7 @@ public class SystemConfig {
 
     public void setNumFloors(int numFloors) {
         if (numFloors < MIN_FLOORS || numFloors > MAX_FLOORS) {
-            throw new IllegalArgumentException("Ο αριθμός ορόφων πρέπει να είναι μεταξύ" + " " + MIN_FLOORS + " " + "και" + " " + MAX_FLOORS);
+            throw new IllegalArgumentException("Ο αριθμός ορόφων πρέπει να είναι μεταξύ" + "  " + MIN_FLOORS + " " + "και" + " " + MAX_FLOORS);
         }
         this.numFloors = numFloors;
     }
