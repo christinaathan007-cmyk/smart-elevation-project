@@ -27,7 +27,7 @@ public class CentralControlApp {
         } catch (NumberFormatException e) {
             System.out.println("ΣΦΑΛΜΑ΄: όλα τα ορίσματα πρέπει να είναι ακέραιοι! ");
         } catch (IllegalArgumentException e) {
-            System.out.println(" ΣΦΑΛΜΑ! " + e.getMessage());
+            System.out.println(" ΣΦΑΛΜΑ! " + " " + e.getMessage());
         } catch (Exception e) {
             System.out.println("ΣΦΑΛΜΑ ΣΤΟΝ SERVER:" + e.getMessage());
         }

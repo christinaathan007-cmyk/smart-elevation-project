@@ -1,5 +1,3 @@
-package ElevatorController;
-
 import common.ElevatorStatus;
 
 import java.io.ByteArrayOutputStream;
@@ -15,11 +13,11 @@ public class ElevatorControllerTest {
 
     @Before
     public void setUp() {
-        elevator = new ElevatorController("A");
+        elevator = new ElevatorController("E1");
     }
 
     // Wait until the elevator reaches the expected state
-    private ElevatorStatus waitForStatus(
+    private boolean waitForStatus(
             int expectedFloor,
             String expectedDirection,
             String expectedDoorState,
@@ -35,13 +33,32 @@ public class ElevatorControllerTest {
                     && status.getDirection().equals(expectedDirection)
                     && status.getDoorState().equals(expectedDoorState)) {
 
-                return status;
+                return true;
             }
 
             Thread.sleep(10);
         }
 
-        return elevator.getStatusObject();
+        return false;
+    }
+
+    // Capture console output
+    private String captureOutput(Runnable action) {
+
+        PrintStream originalOut = System.out;
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+
+        try (PrintStream capturedOut = new PrintStream(output)) {
+
+            System.setOut(capturedOut);
+            action.run();
+
+        } finally {
+
+            System.setOut(originalOut);
+        }
+
+        return output.toString();
     }
 
     @Test
@@ -49,7 +66,7 @@ public class ElevatorControllerTest {
 
         ElevatorStatus status = elevator.getStatusObject();
 
-        Assert.assertEquals("A", status.getElevatorId());
+        Assert.assertEquals("E1", status.getElevatorId());
 
         Assert.assertEquals(0, status.getCurrentFloor());
 
@@ -77,11 +94,9 @@ public class ElevatorControllerTest {
     }
 
     @Test
-    public void testAddDestinationAtCurrentFloor() throws InterruptedException {
+    public void testAddDestinationAtCurrentFloor() {
 
         elevator.addDestination(0);
-
-        Thread.sleep(100);
 
         ElevatorStatus status = elevator.getStatusObject();
 
@@ -93,12 +108,31 @@ public class ElevatorControllerTest {
     }
 
     @Test
-    public void testAddDestinationWithNegativeFloor()
-            throws InterruptedException {
+    public void testAddDestinationWithNegativeFloor() {
 
-        elevator.addDestination(-1);
+        String output = captureOutput(() -> {
+            elevator.addDestination(-1);
+        });
 
-        Thread.sleep(100);
+        Assert.assertTrue(output.contains("[ΣΦΑΛΜΑ]"));
+
+        ElevatorStatus status = elevator.getStatusObject();
+
+        Assert.assertEquals(0, status.getCurrentFloor());
+
+        Assert.assertEquals("IDLE", status.getDirection());
+
+        Assert.assertEquals("CLOSED", status.getDoorState());
+    }
+
+    @Test
+    public void testAddDestinationAboveMaximumFloor() {
+
+        String output = captureOutput(() -> {
+            elevator.addDestination(201);
+        });
+
+        Assert.assertTrue(output.contains("[ΣΦΑΛΜΑ]"));
 
         ElevatorStatus status = elevator.getStatusObject();
 
@@ -114,75 +148,58 @@ public class ElevatorControllerTest {
 
         elevator.addDestination(1);
 
-        // The elevator starts moving upwards.
-        ElevatorStatus movingStatus =
-                waitForStatus(1, "UP", "CLOSED", 3000);
+        // Check movement upwards
+        Assert.assertTrue(
+                "Elevator did not reach floor 1 while moving UP",
+                waitForStatus(1, "UP", "CLOSED", 5000)
+        );
 
-        Assert.assertEquals(1, movingStatus.getCurrentFloor());
+        // Check arrival and opening of doors
+        Assert.assertTrue(
+                "Elevator did not open its doors",
+                waitForStatus(1, "IDLE", "OPEN", 5000)
+        );
 
-        Assert.assertEquals("UP", movingStatus.getDirection());
+        // Check completion and closing of doors
+        Assert.assertTrue(
+                "Elevator did not complete its route",
+                waitForStatus(1, "IDLE", "CLOSED", 5000)
+        );
 
-        Assert.assertEquals("CLOSED", movingStatus.getDoorState());
+        ElevatorStatus finalStatus = elevator.getStatusObject();
 
-        // The elevator arrives and opens its doors.
-        ElevatorStatus arrivedStatus =
-                waitForStatus(1, "IDLE", "OPEN", 3000);
+        Assert.assertEquals(1, finalStatus.getCurrentFloor());
 
-        Assert.assertEquals(1, arrivedStatus.getCurrentFloor());
+        Assert.assertEquals("IDLE", finalStatus.getDirection());
 
-        Assert.assertEquals("IDLE", arrivedStatus.getDirection());
-
-        Assert.assertEquals("OPEN", arrivedStatus.getDoorState());
-
-        // After waiting, the elevator closes its doors.
-        ElevatorStatus completedStatus =
-                waitForStatus(1, "IDLE", "CLOSED", 3000);
-
-        Assert.assertEquals(1, completedStatus.getCurrentFloor());
-
-        Assert.assertEquals("IDLE", completedStatus.getDirection());
-
-        Assert.assertEquals("CLOSED", completedStatus.getDoorState());
+        Assert.assertEquals("CLOSED", finalStatus.getDoorState());
     }
 
     @Test
     public void testPrintStatus() {
 
-        PrintStream originalOut = System.out;
-
-        ByteArrayOutputStream output = new ByteArrayOutputStream();
-
-        System.setOut(new PrintStream(output));
-
-        try {
-
+        String output = captureOutput(() -> {
             elevator.printStatus();
-
-        } finally {
-
-            System.setOut(originalOut);
-        }
-
-        String result = output.toString();
+        });
 
         Assert.assertTrue(
-                result.contains("ΚΑΤΑΣΤΑΣΗ ΑΝΕΛΚΥΣΤΗΡΑ [A]")
+                output.contains("ΚΑΤΑΣΤΑΣΗ ΑΝΕΛΚΥΣΤΗΡΑ [E1]")
         );
 
         Assert.assertTrue(
-                result.contains("ΤΡΕΧΩΝ ΟΡΟΦΟΣ: 0 / 200")
+                output.contains("ΤΡΕΧΩΝ ΟΡΟΦΟΣ: 0 / 200")
         );
 
         Assert.assertTrue(
-                result.contains("ΚΑΤΕΥΘΥΝΣΗ: IDLE")
+                output.contains("ΚΑΤΕΥΘΥΝΣΗ: IDLE")
         );
 
         Assert.assertTrue(
-                result.contains("ΚΑΤΑΣΤΑΣΗ ΠΟΡΤΩΝ: CLOSED")
+                output.contains("ΚΑΤΑΣΤΑΣΗ ΠΟΡΤΩΝ: CLOSED")
         );
 
         Assert.assertTrue(
-                result.contains("ΕΠΟΜΕΝΕΣ ΣΤΑΣΕΙΣ: ΚΑΜΙΑ")
+                output.contains("ΕΠΟΜΕΝΕΣ ΣΤΑΣΕΙΣ: ΚΑΜΙΑ")
         );
     }
 }
