@@ -3,6 +3,8 @@ package User_Interface;
 import common.FloorRequest;
 import common.FloorResponse;
 import java.util.Scanner;
+import java.util.List;
+import common.ElevatorStatus;
 
 public class TerminalUI {
     
@@ -43,6 +45,10 @@ public class TerminalUI {
                 System.out.println("Τερματικός τερματικου");
                 break;
             }
+            if (input.equalsIgnoreCase("status")) {
+                showElevatorStatus(connection);
+                continue;
+            }
             int destinationFloor;
             try {
                 destinationFloor = Integer.parseInt(input);
@@ -69,7 +75,24 @@ public class TerminalUI {
 
         scanner.close();
     }
-
+    private static void showElevatorStatus (ServerConnection connection) {
+        try {
+            List<ElevatorStatus> statuses = connection.viewStatus();
+            if (statuses.isEmpty()) {
+                System.out.println("Δεν βρέθηκαν δεδομένα ανελκυστήρων");
+                return;
+            }
+            System.out.println("Κατάσταση Ανελκυστήρων");
+            for (ElevatorStatus s : statuses) {
+                System.out.println(
+                    s.getElevatorId() + " Ορόφος : " + s.getCurrentFloor() + " Κατεύθυνση : " + s.getDirection() + " Πόρτες : " + s.getDoorState()
+                );
+            }
+            System.out.println("--------\n");
+        }catch (Exception e) {
+            System.out.println("Σφάλμα ανάκτησης κατάστασης: " + e.getMessage());
+        }
+    }
     public static boolean isValidDestination(int currentFloor, int targetFloor, int minFloor, int maxFloor) {
         if (targetFloor < minFloor || targetFloor > maxFloor) {
             return false;
