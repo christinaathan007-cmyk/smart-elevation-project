@@ -1,8 +1,7 @@
-package common;
-
 import org.junit.Assert;
 import org.junit.Before;
 import org.junit.Test;
+import common.FloorResponse;
 
 public class FloorResponseTest {
 

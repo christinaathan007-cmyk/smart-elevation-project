@@ -1,11 +1,10 @@
-package User_Interface;
-
 import common.ElevatorStatus;
 import common.FloorRequest;
 import common.FloorResponse;
 import java.util.List;
 import org.junit.Assert;
 import org.junit.Test;
+import User_Interface.ServerConnection;
 
 public class ServerConnectionTest {
 

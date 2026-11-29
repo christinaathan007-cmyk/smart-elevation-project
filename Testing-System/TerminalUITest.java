@@ -1,7 +1,6 @@
-package User_Interface;
-
 import org.junit.Assert;
 import org.junit.Test;
+import User_Interface.TerminalUI;
 
 public class TerminalUITest {
 
