@@ -38,7 +38,7 @@ public class TerminalUI {
         ServerConnection connection = new ServerConnection();
         
         while (true) {
-            System.out.print("Σε ποιον όροφο θελετε να πάτε; (ή exit για έξοδο):");
+            System.out.print("Σε ποιον όροφο θελετε να πάτε; (ή status για κατάσταση ή exit για έξοδο):");
             String input = scanner.nextLine().trim();
 
             if (input.equalsIgnoreCase("exit")) {

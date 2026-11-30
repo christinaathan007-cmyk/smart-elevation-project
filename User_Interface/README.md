@@ -1,6 +1,6 @@
 # User_Interface
 ## επικοινωνία client - server ( ServerConnection.java)
-Η κλάση 'ServerConnection' χρησιμοποιείται για την εξασφάλιση της επικοινωνίας μέσα στο σύστημα 'User_Inteface' με τον Κεντρικό Ελεγκτή μέσω HTTP θυρών και ανταλλαγής μηνυμάτων JSON μέσω της τυπικής βιβλιοθήκης Java χωρίς χρήση εξωτερικών JSON libraries.
+Η κλάση 'ServerConnection' χρησιμοποιείται για την εξασφάλιση της επικοινωνίας μέσα στο σύστημα 'User_Inteface' με τον Κεντρικό Ελεγκτή μέσω HTTP στη θύρα 8080 και ανταλλαγής μηνυμάτων JSON μέσω της τυπικής βιβλιοθήκης Java χωρίς χρήση εξωτερικών JSON libraries.
 
 ### Βασικές μέθοδοι
 * **'callElevator(FloorRequest request)' ('HTTP post')**
