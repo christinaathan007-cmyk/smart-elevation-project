@@ -7,12 +7,14 @@ import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.concurrent.Executors;
 
 public class RestApiServer {
 
     private final CentralController controller;
     private final SystemConfig config;
     private HttpServer server;
+    private final ArrayList<ElevatorCommand> pendingCommands = new ArrayList<>();
 
     // constructor
     public RestApiServer(SystemConfig config, CentralController controller) {
@@ -24,11 +26,14 @@ public class RestApiServer {
         //creation of server with the selected port 
         server = HttpServer.create(new InetSocketAddress(config.getPort()), 0);
 
-        //2 endpoints that call UI
+        //important endpoints 
         server.createContext("/api/requests", this::handleFloorRequest);
         server.createContext("/api/elevators", this::handleGetElevators);
+        server.createContext("/api/elevators/status", this::handleStatusUpdate);
+        server.createContext("/api/commands", this::handleGetCommands);
 
-        server.setExecutor(null);
+        //using ready class Executors by java so we can handle many requests
+        server.setExecutor(Executors.newFixedThreadPool(4));
         server.start();
         System.out.println("Ο REST server τρέχει στο http://localhost:" + config.getPort());
     }
@@ -36,7 +41,7 @@ public class RestApiServer {
     //first endpoint POST /api/requests (passenger request)
     private void handleFloorRequest(HttpExchange exchange) throws IOException {
         if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
-            sendResponse(exchange, 405, "{\"error\":\"Only POST is allowed\"}");
+            sendResponse(exchange, 405, "{\"ΣΦΑΛΜΑ\":\"Μόνο το POST επιτρέπεται\"}");
             return;
         }
 
@@ -52,18 +57,26 @@ public class RestApiServer {
 
             //checking if floors are valid with isValidFloor() method from SystemConfig
             if (!config.isValidFloor(fromFloor) || !config.isValidFloor(toFloor) || fromFloor == toFloor) {
-                sendResponse(exchange, 400, "{\"error\": \"Invalid floor\"}");
+                sendResponse(exchange, 400, "{\"ΣΦΑΛΜΑ\": \"Λάθος δεδομένα ανελκυστήρα\"}");
                 return;
             }
 
-            controller.handleRequest(fromFloor, toFloor);
             String chosenElevator = controller.handleRequest(fromFloor, toFloor);
-            /// 
+            //in case the chosen elevator is unavailable 
+            if (chosenElevator == null) {
+                sendResponse(exchange, 503, "{\"ΣΦΑΛΜΑ\":\"Μη διαθέσιμος ανελκυστήρας ή άκυροι ορόφοι\"}");
+                return;
+            }
+
+            synchronized (pendingCommands) {
+                pendingCommands.add(new ElevatorCommand(chosenElevator, fromFloor, "ADD_STOP"));
+                pendingCommands.add(new ElevatorCommand(chosenElevator, toFloor, "ADD_STOP"));
+            }
             String jsonResponse = "{\"elevatorId\":\"" + chosenElevator + "\"}";
             sendResponse(exchange, 200, jsonResponse);
 
         } catch (Exception e) {
-            sendResponse(exchange, 400, "{\"error\":\"Bad JSON format\"}");
+            sendResponse(exchange, 400, "{\"ΣΦΑΛΜΑ\":\"Μη έγκυρη μορφή JSON\"}");
 
         }
     }
@@ -71,7 +84,7 @@ public class RestApiServer {
     //second endpoint GET/api/elevators
     private void handleGetElevators(HttpExchange exchange) throws IOException {
         if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
-            sendResponse(exchange, 405, "{\"error\": \"Only GET is allowed\"}");
+            sendResponse(exchange, 405, "{\"ΣΦΑΛΜΑ\": \"Επιτρέπεται μόνο το GET\"}");
             return;
         }
 
@@ -90,10 +103,70 @@ public class RestApiServer {
 
             }
 
+            json.append("]");
+            sendResponse(exchange, 200, json.toString());
+
+        }
+    }
+    //third endpoint POST/api/elevators
+
+    private void handleStatusUpdate(HttpExchange exchange) throws IOException {
+        if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+            sendResponse(exchange, 405, "{\"ΣΦΑΛΜΑ\": \"Επιτρέπεται μόνο το POST\"}");
+            return;
+        }
+
+        InputStream is = exchange.getRequestBody();
+        String body = new String(is.readAllBytes(), StandardCharsets.UTF_8);
+        System.out.println("Νέα Ενημέρωση Κατάστασης!:" + body);
+
+        try {
+            String elevatorId = extractString(body, "elevatorId");
+            String dirStr = extractString(body, "direction");
+            String statusStr = extractString(body, "status");
+            int currentFloor = extractInt(body, "currentFloor");
+
+            if (elevatorId == null || dirStr == null || statusStr == null || !config.isValidFloor(currentFloor)) {
+                sendResponse(exchange, 400, "{\"ΣΦΑΛΜΑ\":\"Λάθος ή ελλιπή δεδομένα ανελκυστήρα\"}");
+                return;
+            }
+            //turning Strings into enums
+            Direction direction = Direction.valueOf(dirStr.toUpperCase());
+            ElevatorState status = ElevatorState.valueOf(statusStr.toUpperCase());
+
+            controller.updateElevatorStatus(elevatorId, currentFloor, direction, status);
+            sendResponse(exchange, 200, "{\"status\":\"updated\"}");
+
+        } catch (Exception e) {
+            sendResponse(exchange, 400, "{\"ΣΦΑΛΜΑ\": \"Μη έγκυρη μορφή JSON\"}");
+        }
+    }
+
+    private void handleGetCommands(HttpExchange exchange) throws IOException {
+        if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
+            sendResponse(exchange, 405, "{\"ΣΦΑΛΜΑ\":\"Επιτρέπεται μόνο το GET\"}");
+            return;
+        }
+        ArrayList<ElevatorCommand> commands;
+        synchronized (pendingCommands) {
+            commands = new ArrayList<>(pendingCommands);
+            pendingCommands.clear();
+        }
+        StringBuilder json = new StringBuilder("[");
+        for (int i = 0; i < commands.size(); i++) {
+            ElevatorCommand cmd = commands.get(i);
+            json.append("{")
+                    .append("\"elevatorId\":\"").append(cmd.getIdEl()).append("\",")
+                    .append("\"targetFloor\":").append(cmd.getTargetFloor()).append(",")
+                    .append("\"instruction\":\"").append(cmd.getInstruction()).append("\"")
+                    .append("}");
+            if (i < commands.size() - 1) {
+                json.append(",");
+            }
+
         }
         json.append("]");
         sendResponse(exchange, 200, json.toString());
-
     }
 
     private void sendResponse(HttpExchange exchange, int statusCode, String response) throws IOException {
@@ -104,6 +177,33 @@ public class RestApiServer {
             os.write(bytes);
 
         }
+    }
+
+    private String extractString(String json, String key) {
+        if (json == null) {
+            return null;
+        }
+
+        String search = "\"" + key + "\"";
+        int keyIndex = json.indexOf(search);
+        if (keyIndex < 0) {
+            return null;
+        }
+
+        int colonIndex = json.indexOf(":", keyIndex);
+        if (colonIndex < 0) {
+            return null;
+        }
+        int startQuote = json.indexOf("\"", colonIndex + 1);
+        if (startQuote < 0) {
+            return null;
+        }
+        int endQuote = json.indexOf("\"", startQuote + 1);
+        if (endQuote < 0) {
+            return null;
+        }
+        return json.substring(startQuote + 1, endQuote);
+
     }
 
     private int extractInt(String json, String key) {
@@ -119,4 +219,5 @@ public class RestApiServer {
         return Integer.parseInt(value);
 
     }
+
 }
