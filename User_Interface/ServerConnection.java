@@ -52,7 +52,7 @@ public class ServerConnection {
         Scanner scanner = new Scanner (conn.getInputStream());
         String response = "";
         while (scanner.hasNextLine()) {
-            response  += scanner.hasNextLine();
+            response  += scanner.nextLine();
         }
         scanner.close();
 
