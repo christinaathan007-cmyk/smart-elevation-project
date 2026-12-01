@@ -110,7 +110,7 @@ public class ElevatorController {
 
         while (true) {
             System.out.println("----ΚΕΝΤΡΙΚΟ ΜΕΝΟΥ----");
-            System.out.println("1.Αποστολή κίνησης σε ανελκυστήρα (A-J)");
+            System.out.println("1.Αποστολή κίνησης σε ανελκυστήρα (E1-E10)");
             System.out.println("2.Εμφάνιση κατάστασης ανελκυστήρα");
             System.out.println("0. Έξοδος");
             System.out.print("Επιλογή: ");
