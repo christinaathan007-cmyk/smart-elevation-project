@@ -2,6 +2,8 @@ import java.util.ArrayList;
 
 // information for each elevator
 public class ElevatorInfo {
+    private double currentWeight;
+    private final double MAX_WEIGHT = 630;
     private String id;
     private int currentf;
     private Direction direct;
@@ -10,6 +12,7 @@ public class ElevatorInfo {
 // constructor
     public ElevatorInfo(String id) {
         this.id = id;
+        this.currentWeight = 0;
         this.currentf = 0;
         this.direct = Direction.NO_MOVE;
         this.opstatus = ElevatorState.AVAILABLE;
@@ -17,6 +20,13 @@ public class ElevatorInfo {
 // these are the setters and the getters
     public String getId() {
         return id;
+    }
+    public double getCurrentWeight() {
+        return currentWeight;
+    }
+    public void setCurrentWeight(double currentWeight) {
+        this.currentWeight = currentWeight;
+        checkCurrentWeight();
     }
     public int getCurrentf() {
         return currentf;
@@ -51,9 +61,22 @@ public class ElevatorInfo {
     public int numberOfStops() {
         return stops.size();
     }
+//we check whether the weight extends 630 
+    public ElevatorState checkCurrentWeight() {
+        if (currentWeight > MAX_WEIGHT ) {
+            opstatus = ElevatorState.OVERLOADED;
+        } else if (currentWeight < 0) {
+            opstatus = ElevatorState.OUT_OF_ORDER;
+        } else {
+            if (opstatus == ElevatorState.OVERLOADED) {
+                opstatus = ElevatorState.AVAILABLE;
+            }
+        }
+        return opstatus;
+    }
 // we return 0 if the elevator is out of order otherwise we return 1
     public int checkOfAvailability() {
-        if (opstatus == ElevatorState.OUT_OF_ORDER) {
+        if (opstatus == ElevatorState.OUT_OF_ORDER || opstatus == ElevatorState.OVERLOADED) {
             return 0;
         } else {
             return 1;
