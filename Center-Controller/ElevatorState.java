@@ -1,4 +1,4 @@
-enum ElevatorState {
+public enum ElevatorState {
     AVAILABLE,
     MOVING,
     OPEN_DOORS,
