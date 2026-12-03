@@ -12,6 +12,8 @@ public class ElevatorController {
     private boolean isMoving;
     private String direction;
     private String doorstate;
+    private double currentWeight;
+    private static final double MAX_WEIGHT = 630.0; // μέγιστο βάρος σε κιλά
 
     public ElevatorController(String elevatorId) {
         this.elevatorId = elevatorId;
@@ -36,13 +38,22 @@ public class ElevatorController {
                     startMovementThread();
                 }
             }
-         }      
+         }
+    public void setCurrentWeight(double weight) {
+        this.currentWeight = weight;
+        if (this.currentWeight > MAX_WEIGHT || this.currentWeight < 0) {
+            this.doorstate = "OPEN";
+            this.direction = "IDLE";
+            System.out.println("[ΣΦΑΛΜΑ] ΥΠΕΡΒΑΣΗ ΜΕΓΙΣΤΟΥ ΒΑΡΟΥΣ! Ο ΑΝΕΛΚΥΣΤΗΡΑΣ ΔΕΝ ΜΠΟΡΕΙ ΝΑ ΚΙΝΗΘΕΙ.");
+        }
+    }     
     public ElevatorStatus getStatusObject() {
         ElevatorStatus status = new ElevatorStatus();
         status.setElevatorId(elevatorId);
         status.setCurrentFloor(currentFloor);
         status.setDirection(direction);
         status.setDoorState(doorstate);
+        status.setCurrentWeight(currentWeight);
         return status;
     }
     public void printStatus() {
@@ -50,6 +61,7 @@ public class ElevatorController {
         System.out.println("ΤΡΕΧΩΝ ΟΡΟΦΟΣ: " + currentFloor + " / 200");
         System.out.println("ΚΑΤΕΥΘΥΝΣΗ: " + direction);
         System.out.println("ΚΑΤΑΣΤΑΣΗ ΠΟΡΤΩΝ: " + doorstate);
+        System.out.println("ΤΡΕΧΩΝ ΒΑΡΟΣ: " + currentWeight + " kg / " + MAX_WEIGHT + " kg");
         System.out.println("ΕΠΟΜΕΝΕΣ ΣΤΑΣΕΙΣ: " + (targetFloors.isEmpty() ? "ΚΑΜΙΑ" : targetFloors));
         System.out.println("---------------------------------------------");
     }
@@ -59,6 +71,17 @@ public class ElevatorController {
       Thread movementThread = new Thread(() -> {
         isMoving = true;
         while (!targetFloors.isEmpty()) {
+            while (currentWeight > MAX_WEIGHT || currentWeight < 0) {
+                doorstate = "OPEN";
+                direction = "IDLE";
+                System.out.println("[ΣΦΑΛΜΑ] ΥΠΕΡΒΑΣΗ ΜΕΓΙΣΤΟΥ ΒΑΡΟΥΣ! Ο ΑΝΕΛΚΥΣΤΗΡΑΣ ΔΕΝ ΜΠΟΡΕΙ ΝΑ ΚΙΝΗΘΕΙ.");
+                try {
+                    Thread.sleep(1000); // Αναμονή 1 δευτερολέπτου πριν επανέλεγχο
+                } catch (InterruptedException e) {
+                    System.out.println("Elevator " + elevatorId + "Η αναμονή διακόπηκε.");
+                    return;
+                }
+            }
             int nextTarget = targetFloors.get(0);
             if (currentFloor < nextTarget) {
                 direction = "UP";
@@ -91,8 +114,12 @@ public class ElevatorController {
         }
         isMoving = false;
         direction = "IDLE";
-        doorstate = "CLOSED";
-        System.out.println("Elevator " + elevatorId + "Completed the routes, state is IDLE");
+        if (currentWeight >=0 && currentWeight <= MAX_WEIGHT) {
+            doorstate = "CLOSED";
+        } else {
+            doorstate = "OPEN";
+        }
+        System.out.println("Elevator " + elevatorId + "ΟΛΟΚΛΗΡΩΣΕ ΤΙΣ ΔΙΑΔΡΟΜΕΣ. ΠΟΡΤΕΣ:" + doorstate);
         });
         movementThread.start();
     }
@@ -112,6 +139,7 @@ public class ElevatorController {
             System.out.println("----ΚΕΝΤΡΙΚΟ ΜΕΝΟΥ----");
             System.out.println("1.Αποστολή κίνησης σε ανελκυστήρα (E1-E10)");
             System.out.println("2.Εμφάνιση κατάστασης ανελκυστήρα");
+            System.out.println("3.Αλλαγή βάρους ανελκυστήρα");
             System.out.println("0. Έξοδος");
             System.out.print("Επιλογή: ");
             
@@ -149,6 +177,23 @@ public class ElevatorController {
                     continue;
                 }
                 selectedElevator.printStatus();
+            } else if (choice == 3) {
+                System.out.println(" ΔΙΑΛΕΞΤΕ ΑΝΕΛΚΥΣΤΗΡΑ (E1 ΕΩΣ E10): ");
+                String inputId = scanner.next().toUpperCase();
+                ElevatorController selectedElevator = null;
+                for (ElevatorController el : elevators) {
+                    if (el.elevatorId.equals(inputId)) {
+                        selectedElevator = el;
+                        break;
+                    }
+                }
+                if (selectedElevator == null) {
+                    System.out.print("[ΣΦΑΛΜΑ] ΜΗ ΕΓΚΥΡΟ ID ΑΝΕΛΚΥΣΤΗΡΑ!");
+                    continue;
+                }
+                System.out.print("Εισάγετε το νέο βάρος του ανελκυστήρα σε κιλά: ");
+                double weight = scanner.nextDouble();
+                selectedElevator.setCurrentWeight(weight);
             } else if (choice == 0) {
                 System.out.println("Έξοδος από το πρόγραμμα...");
                 break;
