@@ -47,13 +47,19 @@ public class CentralController {
     }
 
     // update the status of the elevator
-    public void updateElevatorStatus(String elId, int newFloor, Direction newDirect, ElevatorState newStatus) {
+    public void updateElevatorStatus(String elId, int newFloor, Direction newDirect, ElevatorState newStatus, double weight) {
         ElevatorInfo findId = findElevatorById(elId);
         if (findId != null) {
             findId.setCurrentf(newFloor);
             findId.setDirect(newDirect);
             findId.setOpstatus(newStatus);
             findId.removeStation(newFloor);
+            findId.setCurrentWeight(weight);
+            if (findId.getOpstatus() == ElevatorState.OVERLOADED || (findId.getOpstatus() == ElevatorState.OUT_OF_ORDER && newDirect == Direction.NO_MOVE)) {
+                ElevatorCommand instr = new ElevatorCommand(elId, newFloor, "OPEN_DOORS");
+                findId.setDirect(Direction.NO_MOVE);
+                System.out.println(instr);
+            }
         }
     }
 
