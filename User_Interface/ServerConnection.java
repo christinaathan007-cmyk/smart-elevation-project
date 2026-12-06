@@ -63,7 +63,7 @@ public class ServerConnection {
             return list;
         }
         
-        String[] items = response.split("},\\{");
+        String[] items = response.split("\\},\\s*{");
         for (int i=0; i < items.length; i++) {
             String item = items[i].replace("{", "").replace("}", "");
             String[] parts = item.split(",");
