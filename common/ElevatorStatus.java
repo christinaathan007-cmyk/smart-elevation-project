@@ -5,6 +5,7 @@ public class ElevatorStatus {
     private int currentFloor;
     private String direction;
     private String doorState;
+    private double currentWeight;
 
     public String getElevatorId() {
         return elevatorId;
@@ -29,5 +30,11 @@ public class ElevatorStatus {
     }
     public void setDoorState(String doorState) {
         this.doorState = doorState;
+    }
+    public double getCurrentWeight() {
+        return currentWeight;
+    }
+    public void setCurrentWeight(double currentWeight) {
+        this.currentWeight = currentWeight;
     }
 }
