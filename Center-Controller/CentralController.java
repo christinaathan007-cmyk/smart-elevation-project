@@ -47,7 +47,7 @@ public class CentralController {
     }
 
     // update the status of the elevator
-    public void updateElevatorStatus(String elId, int newFloor, Direction newDirect, ElevatorState newStatus, double weight) {
+    public ElevatorCommand updateElevatorStatus(String elId, int newFloor, Direction newDirect, ElevatorState newStatus, double weight) {
         ElevatorInfo findId = findElevatorById(elId);
         if (findId != null) {
             findId.setCurrentf(newFloor);
@@ -59,8 +59,10 @@ public class CentralController {
                 ElevatorCommand instr = new ElevatorCommand(elId, newFloor, "OPEN_DOORS");
                 findId.setDirect(Direction.NO_MOVE);
                 System.out.println(instr);
+                return instr;
             }
         }
+        return null;
     }
 
     //return a new copy of the ArrayList

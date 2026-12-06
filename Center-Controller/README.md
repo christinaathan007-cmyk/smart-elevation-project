@@ -22,15 +22,15 @@ javac *.java
 ```
 * *Execution of the server:* 
 ```bash 
-java CetralControlApp <numElevators> <numFloors> <port>
+java CentralControlApp <numElevators> <numFloors> <port>
 # Παράδειγμσ:
 java CentralControlApp 4 10 100
 ```
 ## REST API Endpoints (`http://localhost:8080`)
 
-* **`POST /api/requests`** *(UI->Server)*: Υποβάλλει αίτημα επιβάτη ('{"fromFloor":0,"toFloor":5}') και επιστρέφει τον επιλεγμένο ανελκυστήρα('{"elevatorId":"E1"}').
-*  **`GET /api/elevators`** **(UI->Server)*: Επιστρέφει λίστα JSON με την κατάσταση όλων των ανελκυστήρων.
-*  **`POST /api/elevators/status`** *(Elevator->Server)*:Ενημερώνει τη θέση και την κατάσταση ενός ανελκυστήρα ('{"elevatorId":"E1", "currentFloor": 4, "direction": "UP", "status": "MOVING"}`).
-*  **`GET /api/commands`** *(Elevator->Server)*: Επιστρέφει σε JSON τις εκκρεμείς εντολές(`ADD_STOP`) και αδειάζει την ουρά.
+*  **`POST /api/requests`** *(UI->Server)*: Υποβάλλει αίτημα επιβάτη (`{"fromFloor":0,"toFloor":5}`) και επιστρέφει τον επιλεγμένο ανελκυστήρα(`{"elevatorId":"E1"}`).
+*  **`GET /api/elevators`** *(UI->Server)*: Επιστρέφει λίστα JSON με την κατάσταση όλων των ανελκυστήρων.
+*  **`POST /api/elevators/status`** *(Elevator->Server)*:Ενημερώνει τη θέση και την κατάσταση και το βάρος ενός ανελκυστήρα (`{"elevatorId":"E1", "currentFloor": 4, "direction": "UP", "status": "MOVING", "weight" : 250.0}`).
+*  **`GET /api/commands`** *(Elevator->Server)*: Επιστρέφει σε JSON τις εκκρεμείς εντολές(`ADD_STOP`, `OPEN_DOORS`) και αδειάζει την ουρά.
 
 

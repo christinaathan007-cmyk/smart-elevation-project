@@ -96,17 +96,18 @@ public class RestApiServer {
             json.append("{\"id\":\"").append(e.getId())
                     .append("\",\"floor\":").append(e.getCurrentf())
                     .append(",\"direction\":\"").append(e.getDirect())
-                    .append("\",\"doorState\":\"CLOSED\"}");
+                    .append("\",\"status\":\"").append(e.getOpstatus())
+                    .append("\",\"weight\":").append(e.getCurrentWeight());
 
             if (i < elevators.size() - 1) {
                 json.append(",");
 
             }
-
-            json.append("]");
-            sendResponse(exchange, 200, json.toString());
-
         }
+
+        json.append("]");
+        sendResponse(exchange, 200, json.toString());
+
     }
     //third endpoint POST/api/elevators
 
@@ -125,16 +126,25 @@ public class RestApiServer {
             String dirStr = extractString(body, "direction");
             String statusStr = extractString(body, "status");
             int currentFloor = extractInt(body, "currentFloor");
+            double weight = extractDouble(body, "weight");
 
-            if (elevatorId == null || dirStr == null || statusStr == null || !config.isValidFloor(currentFloor)) {
-                sendResponse(exchange, 400, "{\"ΣΦΑΛΜΑ\":\"Λάθος ή ελλιπή δεδομένα ανελκυστήρα\"}");
+            if (elevatorId == null || dirStr == null || statusStr == null || !config.isValidFloor(currentFloor) || Double.isNaN(weight) || weight < 0) {
+                sendResponse(exchange, 400, "{\"ΣΦΑΛΜΑ\":\"Λάθος ή ελλιπή δεδομένα \"}");
                 return;
             }
+
             //turning Strings into enums
             Direction direction = Direction.valueOf(dirStr.toUpperCase());
             ElevatorState status = ElevatorState.valueOf(statusStr.toUpperCase());
 
-            controller.updateElevatorStatus(elevatorId, currentFloor, direction, status);
+            ElevatorCommand safetyCmd = controller.updateElevatorStatus(elevatorId, currentFloor, direction, status, weight);
+            if (safetyCmd != null) {
+                synchronized (pendingCommands) {
+                    pendingCommands.add(safetyCmd);
+
+                }
+            }
+
             sendResponse(exchange, 200, "{\"status\":\"updated\"}");
 
         } catch (Exception e) {
@@ -217,6 +227,43 @@ public class RestApiServer {
         }
         String value = json.substring(colonIndex + 1, endIndex).trim();
         return Integer.parseInt(value);
+
+    }
+
+    private double extractDouble(String json, String key) {
+        String searchKey = "\"" + key + "\"";
+        int keyIndex = json.indexOf(searchKey);
+        if (keyIndex == -1) {
+            return Double.NaN;
+        }
+
+        int colonIndex = json.indexOf(":", keyIndex + searchKey.length());
+        if (colonIndex == -1) {
+            return Double.NaN;
+        }
+
+        int start = colonIndex + 1;
+        while (start < json.length()
+                && Character.isWhitespace(json.charAt(start))) {
+            start++;
+
+        }
+        int end = start;
+        while (end < json.length() && (Character.isDigit(json.charAt(end)) || json.charAt(end) == '.')) {
+            end++;
+
+        }
+
+        if (start == end) {
+            return Double.NaN;
+        }
+        try {
+            return Double.parseDouble(json.substring(start, end));
+
+        } catch (NumberFormatException e) {
+            return Double.NaN;
+
+        }
 
     }
 
