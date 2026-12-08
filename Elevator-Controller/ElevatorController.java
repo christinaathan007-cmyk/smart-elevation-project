@@ -30,6 +30,8 @@ public class ElevatorController {
         } 
         if (!targetFloors.contains(floor) && floor != currentFloor) {
             targetFloors.add(floor);
+            optimizeDestinations();
+            
             System.out.println("[ELEVATOR " + elevatorId + "] ΠΡΟΣΤΕΘΗΚΕ ΣΤΟΝ ΑΝΕΛΚΥΣΤΗΡΑ [" + elevatorId + "] Ο ΟΡΟΦΟΣ " + floor);
             FloorRequest request = new FloorRequest();
             request.setFromFloor(currentFloor);
@@ -65,7 +67,14 @@ public class ElevatorController {
         System.out.println("ΕΠΟΜΕΝΕΣ ΣΤΑΣΕΙΣ: " + (targetFloors.isEmpty() ? "ΚΑΜΙΑ" : targetFloors));
         System.out.println("---------------------------------------------");
     }
-    
+    private void optimizeDestinations() {
+        targetFloors.sort((a, b) ->
+           Integer.compare(
+             Math.abs(currentFloor - a),
+             Math.abs(currentFloor - b)
+           )
+        );
+    }
     //λογικη κινησης ανελκυστηρα, threads, αλληλεπιδραση
     private void startMovementThread() {
       Thread movementThread = new Thread(() -> {
