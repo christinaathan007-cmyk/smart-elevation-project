@@ -27,6 +27,10 @@ public class ServerConnection {
         OutputStream os = conn.getOutputStream();
         os.write(json.getBytes());
         os.close();
+        int responseCode = conn.getResponseCode();
+        if (responseCode == 503) {
+            throw new Exception("Δεν υπάρχει διαθέσιμος ανελκυστήρας (Υπερφόρτωση ή Εκτός Λειτουργίας).");
+        }
 
         Scanner scanner = new Scanner(conn.getInputStream());
         String response = "";
@@ -63,7 +67,7 @@ public class ServerConnection {
             return list;
         }
         
-        String[] items = response.split("\\},\\s*{");
+        String[] items = response.split("\\},\s*\\{");
         for (int i=0; i < items.length; i++) {
             String item = items[i].replace("{", "").replace("}", "");
             String[] parts = item.split(",");
@@ -71,13 +75,15 @@ public class ServerConnection {
             String id = parts[0].split(":")[1].trim();
             int floor = Integer.parseInt(parts[1].split(":")[1].trim());
             String direction = parts[2].split(":")[1].trim();
-            String doorState = parts[3].split(":")[1].trim();
+            String elevatorStatus = parts[3].split(":")[1].trim();
+            double weight = Double.parseDouble(parts[4].split(":")[1].trim());
 
             ElevatorStatus status = new ElevatorStatus();
             status.setElevatorId(id);
             status.setCurrentFloor(floor);
             status.setDirection(direction);
-            status.setDoorState(doorState);
+            status.setStatus(elevatorStatus);
+            status.setCurrentWeight(weight);
 
             list.add(status);
         }

@@ -27,7 +27,7 @@ public class TerminalUI {
         }
         
         if (installationFloor < MIN_FLOOR || installationFloor > MAX_FLOOR) {
-            System.err.println("ΣΦΑΛΜΑ: O όροφος εγκατάστασης ππέπει να είναι μεταξύ " + MIN_FLOOR + " και " + MAX_FLOOR + ".");
+            System.err.println("ΣΦΑΛΜΑ: O όροφος εγκατάστασης πρέπει να είναι μεταξύ " + MIN_FLOOR + " και " + MAX_FLOOR + ".");
             System.exit(1);
         } 
         
@@ -85,7 +85,7 @@ public class TerminalUI {
             System.out.println("Κατάσταση Ανελκυστήρων");
             for (ElevatorStatus s : statuses) {
                 System.out.println(
-                    s.getElevatorId() + " Ορόφος : " + s.getCurrentFloor() + " Κατεύθυνση : " + s.getDirection() + " Πόρτες : " + s.getDoorState()
+                    s.getElevatorId() + " Ορόφος : " + s.getCurrentFloor() + " Κατεύθυνση : " + s.getDirection() + " Πόρτες : " + s.getStatus() + "Βάρος : " + s.getCurrentWeight()
                 );
             }
             System.out.println("--------\n");
