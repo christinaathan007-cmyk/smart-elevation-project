@@ -4,11 +4,7 @@ public class ElevatorStatus {
     private String elevatorId;
     private int currentFloor;
     private String direction;
-<<<<<<< HEAD
-    private String doorState;
-=======
     private String status;
->>>>>>> debad0c (update UI meta apo feedback)
     private double currentWeight;
 
     public String getElevatorId() {
@@ -35,11 +31,11 @@ public class ElevatorStatus {
     public void setStatus(String status) {
         this.status = status;
     }
-    public double getCurrentWeight() {
-        return currentWeight;
+    public String getDoorState() {
+        return this.status;
     }
-    public void setCurrentWeight(double currentWeight) {
-        this.currentWeight = currentWeight;
+    public void setDoorState(String doorState) {
+        this.status = doorState;
     }
     public double getCurrentWeight() {
         return currentWeight;
